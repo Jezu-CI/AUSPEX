@@ -1,5 +1,6 @@
 """Fichiers de déploiement du central : cohérence avec le code."""
 import json
+import re
 
 import pytest
 
@@ -319,6 +320,11 @@ def test_reception_service_hardened():
                  "PubkeyAcceptedAlgorithms ssh-ed25519", "AllowUsers capteur"):
         assert line in sshd
     assert "Subsystem" not in sshd                                             # pas de SFTP
+    # Échange de clés : hybrides post-quantiques seulement, ML-KEM (FIPS 203) en premier
+    kex = re.search(r"^KexAlgorithms (\S+)$", sshd, re.M).group(1).split(",")
+    assert kex[0] == "mlkem768x25519-sha256"
+    assert all(k.startswith(("mlkem", "sntrup")) for k in kex), kex
+    assert "FROM debian:trixie-slim@sha256:" in (DEPLOY / "reception" / "Dockerfile").read_text()
     recv = (DEPLOY / "reception" / "auspex-recevoir").read_text()
     assert "rrsync -wo -no-del -munge" in recv
     assert 'test "$UID" != 0' in (DEPLOY / "reception" / "Dockerfile").read_text()
