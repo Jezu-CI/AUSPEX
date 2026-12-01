@@ -261,7 +261,8 @@ def test_regeneration_tool_is_locked_and_fails_loudly():
     assert "|| rc=$?" in sh and '[ "$rc" -eq 0 ] ||' in sh
     assert "| grep" not in sh          # plus de tube qui masquerait le code de retour
     figer = (REQ / "figer.txt").read_text(encoding="utf-8")
-    assert re.search(r"^pip-tools==7\.4\.", figer, re.M) and re.search(r"^pip==24\.", figer, re.M)
+    # pip-tools 7.7 exige pip >= 26.2.2 et est testé jusqu'à pip 26.3 (extra « stable »)
+    assert re.search(r"^pip-tools==7\.7\.", figer, re.M) and re.search(r"^pip==26\.[23]", figer, re.M)
 
 
 def test_pull_requests_always_run_required_tests():
