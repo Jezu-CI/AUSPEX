@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex">
 <title>Double authentification · Auspex</title>
 <style>
-  :root { --bg:#f2f5f5; --card:#fff; --fg:#17242b; --muted:#56676f; --line:#d3dde0; --accent:#12805a; --on-accent:#fff; --bad:#b42318; --code:#eaf2ef; }
+  :root { --bg:#f2f5f5; --card:#fff; --fg:#17242b; --muted:#56676f; --line:#d3dde0; --field:#6b7b82; --accent:#12805a; --on-accent:#fff; --bad:#b42318; --code:#eaf2ef; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#11181b; --card:#172024; --fg:#e3ece8; --muted:#93a7a0; --line:#2a373d; --accent:#3ddc84; --on-accent:#0b1a12; --bad:#ff7b72; --code:#1d272c; }
+    :root { --bg:#11181b; --card:#172024; --fg:#e3ece8; --muted:#93a7a0; --line:#2a373d; --field:#6b8088; --accent:#3ddc84; --on-accent:#0b1a12; --bad:#ff7b72; --code:#1d272c; }
   }
   * { box-sizing: border-box; }
   body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px;
@@ -28,7 +28,7 @@
   form.inline { display:inline; } details.recovery { margin-top:18px; } details.recovery summary { cursor:pointer; color:var(--muted); }
   button.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }
   input[type=text] { width:100%; font:1.4rem ui-monospace, monospace; letter-spacing:.2em; text-align:center;
-                     padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); }
+                     padding:10px; border:1px solid var(--field); border-radius:8px; background:var(--bg); color:var(--fg); }
   button, .button { display:inline-block; width:100%; margin-top:16px; padding:11px; border:0; border-radius:8px;
                     background:var(--accent); color:var(--on-accent); font-weight:600; font-size:1rem; text-align:center; text-decoration:none; cursor:pointer; }
   .button.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }

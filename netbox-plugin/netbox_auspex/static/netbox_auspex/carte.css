@@ -54,11 +54,12 @@
 .auspex-map-svg .node .dot { stroke: var(--map-surface); stroke-width: 2; }
 .auspex-map-svg .node .halo { fill: none; stroke: var(--map-bad); stroke-width: 2.5; }
 .auspex-map-svg .node .label { font: 10px var(--tblr-font-sans-serif, system-ui); fill: var(--map-fg); pointer-events: none; }
-.auspex-map-svg .node.kind-server .dot { fill: #2f6fb2; }
-.auspex-map-svg .node.kind-workstation .dot { fill: #6f7f88; }
-.auspex-map-svg .node.kind-ot .dot { fill: #e08a1e; }
-.auspex-map-svg .node.kind-network .dot { fill: #8b5cc4; }
-.auspex-map-svg .node.kind-other .dot { fill: var(--map-accent); }
+/* Couleurs des types : contraste ≥ 3:1 sur fond clair ET sombre (WCAG 1.4.11). */
+.auspex-map-svg .node.kind-server .dot, .auspex-map-legend .kind-server { fill: #2f6fb2; }
+.auspex-map-svg .node.kind-workstation .dot, .auspex-map-legend .kind-workstation { fill: #6f7f88; }
+.auspex-map-svg .node.kind-ot .dot, .auspex-map-legend .kind-ot { fill: #c06d0c; }
+.auspex-map-svg .node.kind-network .dot, .auspex-map-legend .kind-network { fill: #8b5cc4; }
+.auspex-map-svg .node.kind-other .dot, .auspex-map-legend .kind-other { fill: var(--map-accent); }
 .auspex-map-svg .node.kind-unknown .dot { fill: transparent; stroke: var(--map-muted); stroke-dasharray: 3 2; }
 .auspex-map-svg .node.silent .dot { opacity: .45; }
 .auspex-map-svg .node.selected .dot { stroke: var(--map-accent); stroke-width: 4; }
@@ -68,6 +69,8 @@
 
 .auspex-map-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.8rem; color: var(--map-muted); margin-top: 8px; }
 .auspex-map-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.auspex-map-legend svg { width: 13px; height: 13px; margin-right: 5px; vertical-align: -2px; overflow: visible; }
+.auspex-map-legend .kind-unknown { fill: none; stroke: currentColor; stroke-dasharray: 3 2; stroke-width: 1.5; }
 .auspex-map-legend .l-edge-bad { width: 18px; height: 3px; border-radius: 2px; background: var(--map-bad); }
 
 .auspex-map-panel { border: 1px solid var(--map-line); border-radius: 10px; background: var(--map-surface);
@@ -84,7 +87,8 @@
 .auspex-panel-ports { display: block; color: var(--map-muted); }
 .auspex-panel-issue { display: block; color: var(--map-bad); }
 .auspex-panel-bad { color: var(--map-bad); font-size: .85rem; }
-.auspex-panel-warn { color: #b7791f; font-size: .85rem; }
+.auspex-panel-warn { color: #8a5a10; font-size: .85rem; }               /* 5,9:1 sur blanc */
+[data-bs-theme="dark"] .auspex-panel-warn { color: #f2b33d; }              /* 8,9:1 sur fond sombre */
 .auspex-panel-ok { color: var(--map-accent); font-size: .85rem; }
 .auspex-panel-hint { color: var(--map-muted); font-size: .85rem; margin: 0; }
 .auspex-link { background: none; border: 0; padding: 0; color: var(--map-accent); text-decoration: underline; cursor: pointer;
