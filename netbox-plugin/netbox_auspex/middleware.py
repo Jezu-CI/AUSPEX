@@ -80,6 +80,11 @@ class _UnknownToken(Exception):
     pass
 
 
+# Motifs renvoyés au client : toujours ces phrases fixes, jamais le texte d'une exception.
+_MAL_FORME = "en-tête d'authentification mal formé"
+_INCONNU = "jeton inconnu"
+
+
 def _token_user(header: str):
     """Utilisateur du jeton présenté, retrouvé comme le fait NetBox 4.7
     (netbox/api/authentication.py) : « nbt_CLÉ.SECRET » → jeton v2 (clé, puis
@@ -89,7 +94,7 @@ def _token_user(header: str):
     if not parts or parts[0].lower() not in ("token", "bearer"):
         return None
     if len(parts) != 2:
-        raise _UnknownToken("en-tête d'authentification mal formé")
+        raise _UnknownToken(_MAL_FORME)
     value = parts[1]
     try:
         from users.models import Token
@@ -107,7 +112,7 @@ def _token_user(header: str):
     # à différer de la nôtre, un jeton qu'il accepterait ne passerait pas sans
     # contrôle de l'adresse (refus par défaut).
     if token is None:
-        raise _UnknownToken("jeton inconnu")
+        raise _UnknownToken(_INCONNU)
     return token.user
 
 
@@ -126,10 +131,11 @@ class TrustedHostsMiddleware:
                 try:
                     user = _token_user(header)
                 except _UnknownToken as exc:
-                    logger.warning(json.dumps({"event": "auspex_access_denied", "reason": str(exc),
+                    motif = _MAL_FORME if exc.args == (_MAL_FORME,) else _INCONNU
+                    logger.warning(json.dumps({"event": "auspex_access_denied", "reason": motif,
                                                "remote_addr": request.META.get("REMOTE_ADDR"),
                                                "path": request.path}, ensure_ascii=False))
-                    return self._deny(request, str(exc), api=True)
+                    return self._deny(request, motif, api=True)
                 except _Unidentified as exc:
                     logger.error(json.dumps({"event": "auspex_access_denied", "reason":
                                              f"identification du jeton impossible : {exc}"}, ensure_ascii=False))

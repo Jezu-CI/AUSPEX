@@ -9,6 +9,9 @@ sont reprises telles quelles sur la page de chaque version GitHub.
 ### Sécurité
 
 - **OpenSSF Scorecard** : chaque critère non maximal est expliqué dans « Preuves automatisées » (âge et taille du projet, pas de pratique manquante) ([#4](https://github.com/Jezu-CI/AUSPEX/issues/4)).
+- **Envoi des codes MFA par e-mail** : `security: none` est refusé quand un identifiant SMTP est configuré (le mot de passe partirait en clair) ; il reste possible vers un relais interne sans identifiant.
+- **Contrôle des adresses autorisées** : le motif de refus renvoyé au client est toujours une phrase fixe, jamais le texte d'une exception (alerte CodeQL).
+- **Configuration** : un répertoire d'état illisible (nom trop long, droits) donne une erreur de configuration lisible au lieu d'une trace Python (trouvé par le fuzzing).
 - **Images de base à jour** : Python 3.12 (central) et Debian bookworm (réception) sur leurs dernières empreintes ; image du capteur allégée des outils de construction (compilateur, cmake, git, en-têtes) et de GitPython une fois les parsers compilés. Le détail de l'analyse de chaque image est aussi écrit dans le journal du contrôle.
 - **Images PostgreSQL et Valkey du central figées par empreinte** (`deploy/docker-compose.yml`), suivies par Dependabot ; la CI teste NetBox avec la même base de données que celle livrée.
 - **Analyse des vulnérabilités et des licences** (workflow « Vulnérabilités et licences », à chaque changement de dépendances et chaque semaine) : Trivy, installé à une version figée par son empreinte (pas d'action GitHub tierce : `trivy-action` et `setup-trivy` ont été détournées en mars 2026, CVE-2026-33634). Paquets Python du produit : vulnérabilité corrigée de gravité moyenne ou plus, ou licence incompatible avec l'AGPL v3 (liste explicite, `tools/verifier-licences.py`) → échec. Images livrées : vulnérabilités hautes et critiques publiées dans l'onglet Security.
