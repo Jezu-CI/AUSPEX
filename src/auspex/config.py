@@ -578,6 +578,9 @@ def _parse_mfa(raw, access: AccessConfig, problems: list[str], base_dir: Path) -
     security = mail.get("security", "starttls")
     if security not in SMTP_SECURITY:
         problems.append("auth.mfa.email.security : 'starttls', 'tls' ou 'none' attendu")
+    elif security == "none" and mail.get("username"):
+        problems.append("auth.mfa.email.security : 'none' interdit avec un identifiant (username), "
+                        "le mot de passe SMTP partirait en clair ; utiliser 'starttls' ou 'tls'")
     port = mail.get("port", 465 if security == "tls" else 587)
     if not isinstance(port, int) or not 1 <= port <= 65535:
         problems.append("auth.mfa.email.port : entier entre 1 et 65535 attendu")
@@ -995,7 +998,10 @@ def load_config(path: str | Path) -> Config:
     # Capteurs raccordés par code (state/capteurs.yaml, écrit par Auspex) : ajoutés à ceux
     # d'auspex.yaml, que le service ne modifie jamais.
     from .invitation import capteurs_raccordes
-    extra = capteurs_raccordes(cfg.state_dir)
+    try:
+        extra = capteurs_raccordes(cfg.state_dir)
+    except (OSError, UnicodeDecodeError) as exc:      # nom trop long, droits, encodage…
+        raise ConfigError([f"{cfg.state_dir}/capteurs.yaml illisible ({exc})"]) from exc
     if extra and isinstance(raw, dict):
         raw = {**raw, "sensors": list(raw.get("sensors") or []) + extra}
         cfg = parse_config(raw, base_dir=path.parent)

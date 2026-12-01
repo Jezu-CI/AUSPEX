@@ -202,6 +202,8 @@ def test_mfa_config_email(tmp_path):
     assert (a.mail.server, a.mail.port, a.mail.security) == ("smtp.ville.fr", 587, "starttls")
     a = _cfg(tmp_path, {"methods": ["email"], "email": {"smtp_server": "s", "from": "a@b.fr", "security": "tls"}})
     assert a.mail.port == 465
+    a = _cfg(tmp_path, {"methods": ["email"], "email": {"smtp_server": "s", "from": "a@b.fr", "security": "none"}})
+    assert a.mail.security == "none"                     # relais interne sans identifiant : accepté
     assert _cfg(tmp_path, {"methods": ["totp"]}).mail is None
 
 
@@ -210,6 +212,8 @@ def test_mfa_config_email(tmp_path):
     ({"methods": ["email"], "email": {"from": "a@b.fr"}}, "smtp_server : obligatoire"),
     ({"methods": ["email"], "email": {"smtp_server": "s", "from": "a@b.fr", "password": "x"}}, "AUSPEX_SMTP_PASSWORD"),
     ({"methods": ["email"], "email": {"smtp_server": "s", "from": "a@b.fr", "security": "ssl"}}, "starttls"),
+    ({"methods": ["email"], "email": {"smtp_server": "s", "from": "a@b.fr", "security": "none",
+                                      "username": "auspex"}}, "partirait en clair"),
     ({"methods": ["email"], "email": {"smtp_server": "s", "from": "pas-une-adresse"}}, "adresse e-mail"),
     ({"methods": ["sms"]}, "parmi 'totp', 'email'"),
     ({"methods": []}, "liste non vide"),
