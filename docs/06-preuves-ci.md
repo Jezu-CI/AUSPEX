@@ -94,6 +94,25 @@ version figée par son empreinte (`tools/installer-trivy.sh` ; ni
 | Paquets Python | licences des dépendances du produit toutes compatibles avec l'AGPL v3 (`tools/verifier-licences.py`, liste explicite) ; aucune vulnérabilité corrigée de gravité moyenne ou plus |
 | Images | chaque image livrée (`tools/images-livrees.py`) analysée ; vulnérabilités hautes et critiques ayant un correctif publiées dans l'onglet Security, sans faire échouer (correctif attendu de l'éditeur, nouvelle empreinte proposée par Dependabot) |
 
+## OpenSSF Scorecard : critères non maximaux
+
+L'[analyse Scorecard](https://scorecard.dev/viewer/?uri=github.com/Jezu-CI/AUSPEX)
+tourne chaque semaine (workflow « OpenSSF Scorecard », alertes dans l'onglet
+Security). Tous les critères qui dépendent du code et de la CI sont à 10/10
+(dépendances figées par empreinte, droits minimaux des workflows, fuzzing,
+analyse statique, tests). Ceux qui restent en dessous tiennent à la taille ou
+à l'âge du projet, pas à une pratique manquante :
+
+| Critère | Note | Raison |
+| --- | --- | --- |
+| Maintained | 0 | projet créé il y a moins de 90 jours : la note monte d'elle-même ensuite, avec l'activité régulière du dépôt |
+| Code-Review | 0 | projet mené par une seule personne : aucune relecture par un tiers n'est possible. Compensé par la pull request obligatoire, les tests exigés avant fusion (Python 3.10 et 3.13, branche à jour) et les preuves de bout en bout décrites ci-dessus |
+| Contributors | 3 | une seule organisation contribue pour l'instant |
+| Branch-Protection | 4 | la protection de `main` interdit la poussée directe, la réécriture et la suppression, et exige les tests sur une branche à jour ; les points restants supposent un second relecteur (approbation obligatoire, propriétaires du code) |
+| Signed-Releases | 8 | une seule version signée à ce jour (0.2.0) ; la provenance SLSA est publiée sous le nom `auspex-provenance.intoto.jsonl` à partir de la 0.3.0, reconnu par Scorecard |
+| CII-Best-Practices | 5 | badge OpenSSF Best Practices « passing » obtenu ; les niveaux silver et gold demandent notamment plusieurs mainteneurs |
+| Packaging | — | Auspex est livré en sources (central construit par `docker compose`) et en ISO signée attachée aux versions GitHub, pas sur un registre de paquets (PyPI, Docker Hub…) : critère non applicable |
+
 ## Lire un résultat
 
 - Annotations de la page du run : `::notice` (synthèse par preuve),

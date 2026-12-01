@@ -9,6 +9,7 @@ sont reprises telles quelles sur la page de chaque version GitHub.
 ### Sécurité
 
 - **Outil de régénération des dépendances** : pip-tools 7.7.0 et pip 26.3 (6 alertes Dependabot sur pip 24.3.1 ; outil de développement lancé dans un conteneur jetable, rien de livré).
+- **OpenSSF Scorecard** : chaque critère non maximal est expliqué dans « Preuves automatisées » (âge et taille du projet, pas de pratique manquante) ([#4](https://github.com/Jezu-CI/AUSPEX/issues/4)).
 - **Envoi des codes MFA par e-mail** : `security: none` est refusé quand un identifiant SMTP est configuré (le mot de passe partirait en clair) ; il reste possible vers un relais interne sans identifiant.
 - **Contrôle des adresses autorisées** : le motif de refus renvoyé au client est toujours une phrase fixe, jamais le texte d'une exception (alerte CodeQL).
 - **Configuration** : un répertoire d'état illisible (nom trop long, droits) donne une erreur de configuration lisible au lieu d'une trace Python (trouvé par le fuzzing).
