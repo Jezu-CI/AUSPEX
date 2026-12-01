@@ -8,6 +8,7 @@ sont reprises telles quelles sur la page de chaque version GitHub.
 
 ### Sécurité
 
+- **Outil de régénération des dépendances** : pip-tools 7.7.0 et pip 26.3 (6 alertes Dependabot sur pip 24.3.1 ; outil de développement lancé dans un conteneur jetable, rien de livré).
 - **Images de base à jour** : Python 3.12 (central) et Debian bookworm (réception) sur leurs dernières empreintes ; image du capteur allégée des outils de construction (compilateur, cmake, git, en-têtes) et de GitPython une fois les parsers compilés. Le détail de l'analyse de chaque image est aussi écrit dans le journal du contrôle.
 - **Images PostgreSQL et Valkey du central figées par empreinte** (`deploy/docker-compose.yml`), suivies par Dependabot ; la CI teste NetBox avec la même base de données que celle livrée.
 - **Analyse des vulnérabilités et des licences** (workflow « Vulnérabilités et licences », à chaque changement de dépendances et chaque semaine) : Trivy, installé à une version figée par son empreinte (pas d'action GitHub tierce : `trivy-action` et `setup-trivy` ont été détournées en mars 2026, CVE-2026-33634). Paquets Python du produit : vulnérabilité corrigée de gravité moyenne ou plus, ou licence incompatible avec l'AGPL v3 (liste explicite, `tools/verifier-licences.py`) → échec. Images livrées : vulnérabilités hautes et critiques publiées dans l'onglet Security.
