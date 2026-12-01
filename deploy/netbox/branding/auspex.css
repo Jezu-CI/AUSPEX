@@ -43,6 +43,15 @@
   --tblr-border-color-translucent: rgba(143, 240, 187, 0.08);
 }
 
+/* Champs de formulaire en thème sombre : contour à 4:1 sur le fond (WCAG 1.4.11 ;
+   la bordure générale #2a373d, 1,5:1, reste réservée aux séparateurs décoratifs). */
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select,
+[data-bs-theme="dark"] .form-check-input,
+[data-bs-theme="dark"] .ts-control {
+  border-color: #6b8088;
+}
+
 /* Boutons principaux : texte sombre sur vert phosphore en thème sombre. */
 [data-bs-theme="dark"] .btn-primary {
   --tblr-btn-color: #0b1a12;

@@ -36,6 +36,17 @@
     return "other";
   }
 
+  // Une forme par type d'actif, en plus de la couleur (WCAG 1.4.1 : l'information
+  // ne passe jamais par la couleur seule). Mêmes formes dans la légende.
+  var SHAPES = {
+    server: "M-8 -8H8V8H-8Z",                                   // carré
+    ot: "M0 -10.5L10.5 0L0 10.5L-10.5 0Z",                       // losange
+    network: "M0 -10L9.5 7.5H-9.5Z",                             // triangle
+    other: "M-8 -4.6L0 -9.2L8 -4.6L8 4.6L0 9.2L-8 4.6Z"          // hexagone
+  };                                                             // poste, non identifié : rond
+  var KIND_LABELS = { server: "serveur", workstation: "poste", ot: "équipement industriel",
+                      network: "réseau", other: "autre", unknown: "non identifié" };
+
   function shortLabel(n) {
     if (n.hostname) return n.hostname.length > 13 ? n.hostname.slice(0, 12) + "…" : n.hostname;
     var parts = n.id.split(".");
@@ -155,10 +166,13 @@
       var q = self.L.pos[n.id];
       var g = el("g", { class: "node kind-" + kind(n) + (n.findings ? " has-issue" : "") + (n.silent ? " silent" : ""),
                         transform: "translate(" + q.x + " " + q.y + ")", tabindex: 0, role: "button",
-                        "aria-label": (n.hostname || n.id) + (n.findings ? ", " + n.findings + " écart(s)" : "") }, gn);
+                        "aria-label": (n.hostname || n.id) + " (" + KIND_LABELS[kind(n)] + ")" +
+                                      (n.findings ? ", " + n.findings + " écart(s)" : "") }, gn);
       el("title", {}, g).textContent = (n.hostname ? n.hostname + " — " : "") + n.id;  // info-bulle : nom complet
       if (n.findings) el("circle", { r: 14, class: "halo" }, g);
-      el("circle", { r: 9, class: "dot" }, g);
+      var shape = SHAPES[kind(n)];
+      if (shape) el("path", { d: shape, class: "dot" }, g);
+      else el("circle", { r: 9, class: "dot" }, g);
       var t = el("text", { y: 24, "text-anchor": "middle", class: "label" }, g);
       t.textContent = shortLabel(n);
       g.addEventListener("click", function (ev) { ev.stopPropagation(); self.select(n.id); });

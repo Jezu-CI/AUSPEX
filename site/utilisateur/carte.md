@@ -20,7 +20,7 @@ une page : les zones, les machines dedans, et les flux entre elles.
 
 | Ce que vous voyez | Ce que ça veut dire |
 | --- | --- |
-| couleur du point | le type d'actif : serveur, poste, équipement industriel, réseau, autre |
+| forme et couleur du symbole | le type d'actif : serveur (carré bleu), poste (rond gris), équipement industriel (losange orange), réseau (triangle violet), autre (hexagone vert), non identifié (rond en pointillés) |
 | point en pointillés | actif non identifié |
 | cercle rouge autour d'un point | l'actif est concerné par un écart |
 | point pâle | silencieux depuis 7 jours |
