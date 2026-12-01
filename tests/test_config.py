@@ -101,3 +101,13 @@ def test_example_config_is_valid(tmp_path):
     (tmp_path / "ex" / "ac-siem.pem").write_text("certificat fictif")  # référencé par l'exemple
     cfg = load_config(tmp_path / "ex" / "auspex.yaml.example")
     assert cfg.access.auth_primary == "ldaps" and cfg.access.ldap.servers[0].startswith("ldaps://")
+
+
+def test_unreadable_state_dir_is_config_error(tmp_path):
+    # Trouvé par le fuzzing : un state_dir au nom trop long faisait lever OSError
+    # (lecture de state/capteurs.yaml) au lieu d'une erreur de configuration.
+    import yaml
+    p = tmp_path / "auspex.yaml"
+    p.write_text(yaml.safe_dump(cfg(state_dir="state" + "x" * 300)), encoding="utf-8")
+    with pytest.raises(ConfigError, match="capteurs.yaml illisible"):
+        load_config(p)

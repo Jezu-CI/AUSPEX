@@ -34,6 +34,12 @@ def site(tmp_path, monkeypatch):
     gen = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gen)
     gen.generate(work / "logs", days=7)
+    # Les journaux de démo ont des dates fixes (octobre 2026), les alertes la date du
+    # traitement : la période par défaut couvre les deux, sinon les tests échouent
+    # un mois après la date de démo (CI planifiée du 1er décembre 2026).
+    jours = (datetime.now(timezone.utc) - gen.START).days + 2
+    export = audit.export
+    monkeypatch.setattr(audit, "export", lambda cfg, fw, end=None, days=jours, **kw: export(cfg, fw, end, days, **kw))
     monkeypatch.chdir(work)
     assert main(["apply"]) == 0
     assert main(["daemon", "--logs", "logs", "--once"]) == 0

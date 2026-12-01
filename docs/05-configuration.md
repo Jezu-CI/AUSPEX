@@ -127,7 +127,7 @@ Dès que `auth` est présent, `break_glass` est **obligatoire**.
 | `primary` | `ldaps`, `oidc`, `saml`, ou absent (comptes locaux) ; un bloc renseigné sans être `primary` est refusé |
 | `break_glass` | `{user, mfa: totp|webauthn, allow: [...]}` |
 | `mfa.methods` | parmi `totp`, `email`, `webauthn` (défaut `[totp]`) |
-| `mfa.email` | `smtp_server`, `port` (587 / 465), `security` (`starttls`, `tls`, `none`), `from`, `username`, `ca_file` ; mot de passe : `AUSPEX_SMTP_PASSWORD` |
+| `mfa.email` | `smtp_server`, `port` (587 / 465), `security` (`starttls`, `tls`, `none` : relais interne sans identifiant uniquement), `from`, `username`, `ca_file` ; mot de passe : `AUSPEX_SMTP_PASSWORD` |
 | `mfa.webauthn` | `domaine` (nom, pas une IP), `adresse` (origine HTTPS exacte, dont le nom finit par `domaine`), `exiger_code` (booléen) |
 | `ldaps` | `servers` (ou `server`), `start_tls`, `bind_dn`, `user_search_base`, `user_attribute` (`sAMAccountName`), `group_search_base`, `group_type` (`active_directory`, `group_of_names`, `posix`), `require_group`, `superuser_group`, `attributes`, `ca_file` ; mot de passe : `AUSPEX_LDAP_BIND_PASSWORD` |
 | `oidc` | `issuer` (https://), `client_id`, `label`, `scopes`, `groups_claim` (`groups`), `require_group`, `superuser_group`, `ca_file` ; secret : `AUSPEX_OIDC_CLIENT_SECRET` |
