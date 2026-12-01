@@ -17,6 +17,9 @@ dédiée, durcie, qui embarque la même image.
 - En écoute continue : rotation horaire des logs, purge après 48 h
   (`AUSPEX_SENSOR_RETENTION_HOURS`), envoi toutes les minutes
   (`AUSPEX_ENVOI_SECONDES`).
+- Journaux écrits : seulement ceux que lit Auspex (minimisation des données,
+  voir « Données traitées ») ; `AUSPEX_JOURNAUX_EN_PLUS=dns,kerberos` en ajoute
+  pour des règles maison.
 - Seules capacités nécessaires : `NET_RAW` et `NET_ADMIN` (capture et
   réglage de l'interface) ; aucun port ouvert.
 

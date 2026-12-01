@@ -8,6 +8,7 @@ sont reprises telles quelles sur la page de chaque version GitHub.
 
 ### Sécurité
 
+- **Minimisation des journaux du capteur** (RGPD, [#38](https://github.com/Jezu-CI/AUSPEX/issues/38)) : seuls les journaux lus par Auspex sont écrits (plus de DNS, SMTP, FTP, RDP, Kerberos, fichiers, certificats…) ; `http.log` sans adresse demandée ni référent, `ntlm.log` sans nom d'utilisateur. `AUSPEX_JOURNAUX_EN_PLUS` en rajoute pour des règles maison. La liste est vérifiée par un test contre les règles d'identification.
 - **OpenSSF Scorecard** : chaque critère non maximal est expliqué dans « Preuves automatisées » (âge et taille du projet, pas de pratique manquante) ([#4](https://github.com/Jezu-CI/AUSPEX/issues/4)).
 - **Envoi des codes MFA par e-mail** : `security: none` est refusé quand un identifiant SMTP est configuré (le mot de passe partirait en clair) ; il reste possible vers un relais interne sans identifiant.
 - **Contrôle des adresses autorisées** : le motif de refus renvoyé au client est toujours une phrase fixe, jamais le texte d'une exception (alerte CodeQL).
