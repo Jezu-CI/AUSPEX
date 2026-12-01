@@ -55,22 +55,30 @@ jours).
 
 ### Contenu des journaux bruts Zeek
 
-Le capteur écrit les journaux standards de Zeek et ceux des protocoles
-industriels. Auspex n'en exploite qu'une partie (connexions, DHCP, NTLM,
-HTTP, SSH, TLS, SNMP et protocoles industriels), mais les journaux bruts
-contiennent davantage, dont des données personnelles possibles :
+Le capteur n'écrit que les journaux lus par Auspex
+([#38](https://github.com/Jezu-CI/AUSPEX/issues/38), `sensor/auspex.zeek`) :
+connexions (`conn`), DHCP, NTLM, HTTP, SSH, TLS (`ssl`), SNMP, les protocoles
+industriels exploités par les règles (Modbus, S7comm, DNP3, CIP, BACnet, FINS,
+HART-IP) et le journal d'erreurs de Zeek (`reporter`). Les autres journaux de
+Zeek ne sont pas écrits : DNS, courriel (SMTP), FTP, RDP, Kerberos, fichiers
+échangés, certificats (`x509`), SIP…
 
-- noms de domaine demandés (`dns.log`), hôtes, adresses web et navigateurs
-  (`http.log`), noms de serveurs TLS et certificats (`ssl.log`, `x509.log`) ;
-- noms d'utilisateur transmis en clair ou dans les en-têtes de protocoles
-  (`ntlm.log`, `kerberos.log`, `ftp.log`, `rdp.log`) ;
-- expéditeurs, destinataires et objets des courriels non chiffrés
-  (`smtp.log`), noms de fichiers échangés (`files.log`, `smb_files.log`).
+Dans les journaux gardés :
 
-Ces journaux ne quittent pas l'infrastructure de l'organisation, restent
-**48 heures** sur le capteur et **30 jours** sur le central, et ne sont lus
-que par Auspex. Réduire leur contenu aux seuls journaux exploités est prévu
-pour la v0.3 ([#38](https://github.com/Jezu-CI/AUSPEX/issues/38)).
+- `http.log` ne contient ni l'adresse demandée (URI) ni le référent ni les noms
+  de fichiers : seulement l'hôte, la méthode, le code de réponse, le navigateur
+  (`User-Agent`) et le serveur (`Server`) ;
+- `ntlm.log` ne contient ni nom d'utilisateur ni domaine de l'utilisateur :
+  seulement les noms des machines ;
+- restent des données d'identification d'équipements qui peuvent désigner une
+  personne (nom d'un poste, adresse MAC, nom de serveur TLS demandé dans
+  `ssl.log`).
+
+Une règle d'identification maison qui lit un autre journal le demande au
+capteur par la variable `AUSPEX_JOURNAUX_EN_PLUS` (par exemple
+`AUSPEX_JOURNAUX_EN_PLUS=dns`). Ces journaux ne quittent pas l'infrastructure
+de l'organisation, restent **48 heures** sur le capteur et **30 jours** sur le
+central, et ne sont lus que par Auspex.
 
 ## Effacer un actif sur demande
 

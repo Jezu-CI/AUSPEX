@@ -56,8 +56,17 @@ def logs_of(kind):
 # --- Ce que Zeek doit produire -----------------------------------------------
 
 def test_zeek_produced_core_logs():
-    for kind in ("conn", "dhcp", "dns", "http", "ssh"):
+    for kind in ("conn", "dhcp", "http", "ssh"):
         assert logs_of(kind), f"{kind}.log absent ou vide"
+
+
+def test_unread_logs_not_written():
+    """Minimisation (#38) : la capture contient du DNS, mais dns.log n'est pas écrit ;
+    http.log ne garde ni l'adresse demandée ni le référent."""
+    assert not (Path(LOGS) / "dns.log").exists(), "dns.log écrit alors qu'Auspex ne le lit pas"
+    http = logs_of("http")
+    assert http and all("uri" not in r and "referrer" not in r for r in http)
+    assert any(r.get("user_agent") or r.get("server") for r in http)
 
 
 def test_conn_log_has_mac_addresses():
