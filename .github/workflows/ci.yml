@@ -457,6 +457,18 @@ jobs:
             docker compose logs --no-color --tail 30 acces | sed 's/^/::notice title=Front::/' | tail -5
           fi
           exit $rc
+      - name: Accès HTTPS — échange de clés post-quantique (ML-KEM)
+        working-directory: deploy
+        run: |
+          # Client OpenSSL 3.5 (Debian 13, même image figée que la réception) limité à ML-KEM.
+          img=$(sed -n 's/^FROM \(debian:trixie-slim@sha256:[0-9a-f]*\).*/\1/p' reception/Dockerfile)
+          out=$(docker run --rm --network auspex_default "$img" sh -c \
+            'apt-get update -qq >/dev/null && apt-get install -y -qq --no-install-recommends openssl >/dev/null \
+             && echo | openssl s_client -connect acces:8443 -groups X25519MLKEM768 2>&1')
+          echo "$out" | grep -E 'Negotiated TLS1.3 group|Protocol' | head -3 || true
+          echo "$out" | grep -q 'Negotiated TLS1.3 group: X25519MLKEM768' \
+            || { echo "::error::le front HTTPS n'a pas négocié X25519MLKEM768"; exit 1; }
+          echo "::notice title=HTTPS post-quantique::groupe négocié X25519MLKEM768"
       - name: Conteneur durci
         working-directory: deploy
         run: |

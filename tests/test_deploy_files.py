@@ -341,6 +341,7 @@ def test_front_https_hardened():
     assert compose["services"]["netbox"]["environment"]["AUSPEX_FRONT_IP"] == ip
     assert "AUSPEX_PROXY_SECRET" in compose["services"]["netbox"]["environment"]
     nginx = (DEPLOY / "acces" / "nginx.conf").read_text()
+    assert "ssl_ecdh_curve X25519MLKEM768:" in nginx                   # post-quantique en premier
     main = nginx.split("server {", 1)[1].split("include /tmp/carte.conf")[0]
     for header in ("X-Auspex-Proxy", "X-Auspex-Carte", "X-Auspex-Carte-Verif"):
         assert f'proxy_set_header {header} "";' in main               # effacés
