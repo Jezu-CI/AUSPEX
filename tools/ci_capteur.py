@@ -177,9 +177,13 @@ def main() -> int:
     r = sensor("-c", "ssh " + bavard + " capteur@reception true 2>&1 | grep 'kex: algorithm:'", entrypoint="sh")
     kex = (r.stdout.strip().splitlines() or [""])[0].split("kex: algorithm:")[-1].strip()
     check(f"échange de clés post-quantique négocié par le capteur : {kex or '?'}", kex == "mlkem768x25519-sha256")
-    r = sensor("-c", "ssh " + " ".join(ssh_cmd()) + " -o KexAlgorithms=curve25519-sha256 capteur@reception true",
+    r = sensor("-c", "ssh " + bavard + " -o KexAlgorithms=curve25519-sha256 capteur@reception true 2>&1",
                entrypoint="sh")
-    check("client sans échange post-quantique : refusé", "no matching key exchange method" in r.stderr + r.stdout)
+    out = r.stdout + r.stderr
+    vus = [ln.strip() for ln in out.splitlines()
+           if "kex: algorithm:" in ln or "key exchange" in ln.lower() or "Unable to negotiate" in ln]
+    check(f"client sans échange post-quantique : refusé ({' | '.join(vus)[-200:] or out.strip()[-200:]})",
+          "kex: algorithm:" not in out and "no matching key exchange method" in out)
     # Sonde PostgreSQL (SSLRequest) : seule une vraie base répond « S » ou « N ».
     (WORK / "sonde").mkdir(exist_ok=True)       # conf/ appartient à root (créé par le conteneur)
     (WORK / "sonde" / "sonde.py").write_text(
