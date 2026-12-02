@@ -1,5 +1,6 @@
 """Fichiers de déploiement du central : cohérence avec le code."""
 import json
+import re
 
 import pytest
 
@@ -319,6 +320,11 @@ def test_reception_service_hardened():
                  "PubkeyAcceptedAlgorithms ssh-ed25519", "AllowUsers capteur"):
         assert line in sshd
     assert "Subsystem" not in sshd                                             # pas de SFTP
+    # Échange de clés : hybrides post-quantiques seulement, ML-KEM (FIPS 203) en premier
+    kex = re.search(r"^KexAlgorithms (\S+)$", sshd, re.M).group(1).split(",")
+    assert kex[0] == "mlkem768x25519-sha256"
+    assert all(k.startswith(("mlkem", "sntrup")) for k in kex), kex
+    assert "FROM debian:trixie-slim@sha256:" in (DEPLOY / "reception" / "Dockerfile").read_text()
     recv = (DEPLOY / "reception" / "auspex-recevoir").read_text()
     assert "rrsync -wo -no-del -munge" in recv
     assert 'test "$UID" != 0' in (DEPLOY / "reception" / "Dockerfile").read_text()
@@ -335,6 +341,7 @@ def test_front_https_hardened():
     assert compose["services"]["netbox"]["environment"]["AUSPEX_FRONT_IP"] == ip
     assert "AUSPEX_PROXY_SECRET" in compose["services"]["netbox"]["environment"]
     nginx = (DEPLOY / "acces" / "nginx.conf").read_text()
+    assert "ssl_ecdh_curve X25519MLKEM768:" in nginx                   # post-quantique en premier
     main = nginx.split("server {", 1)[1].split("include /tmp/carte.conf")[0]
     for header in ("X-Auspex-Proxy", "X-Auspex-Carte", "X-Auspex-Carte-Verif"):
         assert f'proxy_set_header {header} "";' in main               # effacés

@@ -8,6 +8,7 @@ sont reprises telles quelles sur la page de chaque version GitHub.
 
 ### Sécurité
 
+- **Échange de clés post-quantique** entre capteurs et central : la réception passe à Debian 13 (OpenSSH 10) et n'accepte plus que des échanges hybrides, ML-KEM-768 + X25519 (NIST FIPS 203) en premier, NTRU Prime + X25519 pour l'appliance ; plus aucun échange purement classique. La CI vérifie que le vrai capteur négocie ML-KEM et qu'un client classique est refusé. Le front HTTPS propose en premier l'échange hybride X25519MLKEM768 aux navigateurs (Chrome, Edge, Firefox récents), vérifié par la CI.
 - **OpenSSF Scorecard** : chaque critère non maximal est expliqué dans « Preuves automatisées » (âge et taille du projet, pas de pratique manquante) ([#4](https://github.com/Jezu-CI/AUSPEX/issues/4)).
 - **Envoi des codes MFA par e-mail** : `security: none` est refusé quand un identifiant SMTP est configuré (le mot de passe partirait en clair) ; il reste possible vers un relais interne sans identifiant.
 - **Contrôle des adresses autorisées** : le motif de refus renvoyé au client est toujours une phrase fixe, jamais le texte d'une exception (alerte CodeQL).

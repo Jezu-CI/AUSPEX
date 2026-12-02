@@ -42,8 +42,11 @@ empreinte`) avant tout envoi ; un faux central ne reçoit rien.
 - `sshd` sans privilèges (UID du service), système en lecture seule, clés
   Ed25519 uniquement, pas de mot de passe, pas de shell, pas de
   redirection (option `restrict`, et `DisableForwarding`, `PermitTTY no`
-  dans `sshd_config`) ; échange de clés `sntrup761x25519` (hybride
-  post-quantique) ou `curve25519`, chiffrement ChaCha20-Poly1305 ou
+  dans `sshd_config`) ; échange de clés **hybride post-quantique uniquement** :
+  `mlkem768x25519` (ML-KEM-768, NIST FIPS 203, avec X25519) en premier,
+  `sntrup761x25519` pour l'appliance ; aucun échange purement classique.
+  Ce qui est capté aujourd'hui ne pourra pas être déchiffré plus tard par un
+  ordinateur quantique. Chiffrement ChaCha20-Poly1305 ou
   AES-256-GCM ; 3 tentatives et une session par connexion au plus ;
 - `authorized_keys` **généré** par Auspex depuis `sensors[].key` de
   `auspex.yaml` à chaque cycle : retirer un capteur révoque sa clé ;
